@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Manual Garmin Tierra Salvaje</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f0f13;
+            --card-bg: #1c1c21;
+            --primary: #0099ff;
+            --accent: #ffcc00;
+            --danger: #ff3b30;
+            --success: #34c759;
+            --whatsapp: #25D366;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0; padding: 0;
+            padding-bottom: 90px; /* Espacio para el menú inferior */
+        }
+
+        /* --- HEADER PREMIUM --- */
+        header {
+            background: linear-gradient(180deg, #003366 0%, #0f0f13 100%);
+            padding: 30px 20px 20px;
+            text-align: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .brand-logo {
+            width: 80px; height: 80px;
+            background: #fff; border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; border: 4px solid var(--primary);
+        }
+
+        h1 { margin: 0; font-size: 1.4rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); }
+        .model-info { font-size: 0.8rem; color: var(--text-muted); margin-top: 5px; font-family: monospace; }
+
+        .yt-button {
+            display: inline-flex; align-items: center;
+            background: #ff0000; color: white;
+            padding: 8px 20px; border-radius: 20px;
+            text-decoration: none; font-weight: bold; font-size: 0.9rem;
+            margin-top: 15px; box-shadow: 0 4px 10px rgba(255,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        .yt-button i { margin-right: 8px; }
+        .yt-button:active { transform: scale(0.95); }
+
+        /* --- CONTENEDOR TABS --- */
+        .tab-content { display: none; padding: 20px; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- TARJETAS DE INFO --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            border: 1px solid #333;
+        }
+        .card-title {
+            display: flex; align-items: center; gap: 10px;
+            color: var(--primary); margin-bottom: 15px;
+            font-size: 1.1rem; border-bottom: 1px solid #333; padding-bottom: 10px;
+        }
+
+        /* --- IMAGENES ANOTADAS --- */
+        .img-container {
+            position: relative;
+            border-radius: 12px; overflow: hidden;
+            border: 2px solid #444; margin: 15px 0;
+        }
+        .img-container img { width: 100%; display: block; }
+        
+        .label-tag {
+            position: absolute;
+            padding: 4px 8px; border-radius: 4px;
+            font-size: 0.7rem; font-weight: bold; text-transform: uppercase;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            pointer-events: none;
+        }
+
+        /* --- LISTAS DE CONFIGURACION (ACCORDION) --- */
+        .config-item {
+            background: #25252b;
+            margin-bottom: 10px; border-radius: 10px; overflow: hidden;
+        }
+        .config-header {
+            padding: 15px; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: bold;
+        }
+        .config-body {
+            display: none; padding: 15px;
+            background: #2a2a30; border-top: 1px solid #333;
+            font-size: 0.9rem; color: #ccc;
+            line-height: 1.6;
+        }
+        .config-body ol { margin: 0; padding-left: 20px; }
+        .config-body li { margin-bottom: 5px; }
+        
+        .config-item.open .config-body { display: block; }
+        .config-item.open .fa-chevron-down { transform: rotate(180deg); }
+
+        /* --- BOTON WHATSAPP --- */
+        .whatsapp-btn {
+            display: flex; align-items: center; justify-content: center;
+            background: var(--whatsapp); color: white;
+            padding: 15px; border-radius: 12px;
+            text-decoration: none; font-weight: bold; font-size: 1.1rem;
+            margin-top: 15px; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+            transition: transform 0.2s; width: 100%;
+        }
+        .whatsapp-btn:active { transform: scale(0.95); }
+        .whatsapp-btn i { margin-right: 10px; font-size: 1.5rem; }
+
+        /* --- BOTONES DE NAVEGACION INFERIOR --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: #16161a;
+            border-top: 1px solid #333;
+            display: flex; justify-content: space-around;
+            padding: 10px 0 25px 0; /* Extra padding for iPhone Home bar */
+            z-index: 1000;
+        }
+        .nav-btn {
+            background: none; border: none;
+            color: #666;
+            display: flex; flex-direction: column; align-items: center;
+            font-size: 0.7rem; gap: 5px;
+            cursor: pointer; width: 20%;
+        }
+        .nav-btn i { font-size: 1.4rem; margin-bottom: 2px; transition: 0.2s; }
+        .nav-btn.active { color: var(--primary); }
+        .nav-btn.active i { transform: translateY(-3px); }
+
+        /* --- ESTILOS ESPECIFICOS --- */
+        .color-guide { display: flex; gap: 10px; margin-top: 10px; font-size: 0.85rem; }
+        .color-box { width: 15px; height: 15px; border-radius: 3px; margin-top: 2px; flex-shrink: 0; }
+
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="brand-logo"><i class="fas fa-water" style="color: var(--primary);"></i></div>
+    <h1>Tutoriales Tierra Salvaje</h1>
+    <div class="model-info">Garmin ECHOMAP UHD 74sv<br>S/N: 69e032052 | M/N: B03198</div>
+    
+    <a href="https://www.youtube.com/@Tierra_Salvaje" target="_blank" class="yt-button">
+        <i class="fab fa-youtube"></i> Suscribirse al Canal
+    </a>
+</header>
+
+<!-- SECCION 1: INICIO / CONEXIONES -->
+<div id="inicio" class="tab-content active">
+    <div class="card">
+        <div class="card-title"><i class="fas fa-info-circle"></i> Estado Inicial</div>
+        <p>Antes de salir, verifica esto:</p>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <i class="fas fa-satellite" style="color: var(--success);"></i>
+            <span><strong>Satélites:</strong> Barras verdes arriba a la derecha. (Al aire libre).</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fas fa-bolt" style="color: var(--accent);"></i>
+            <span><strong>Voltaje:</strong> Debe marcar más de 12.0V.</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><i class="fas fa-plug"></i> Conexiones Traseras</div>
+        <p>Mirando el equipo por detrás, de izquierda a derecha:</p>
+        
+        <div class="config-item">
+            <div class="config-header" style="color:#ff3b30;">1. PUERTO ROJO (Power)</div>
+            <div class="config-body" style="display:block;">
+                Aquí entra la corriente. Cable rojo al Positivo (+), Negro al Negativo (-). Si se funde, revisa el fusible del cable.
+            </div>
+        </div>
+
+        <div class="config-item">
+            <div class="config-header" style="color:#ffcc00;">2. PUERTO NARANJA (12-pin)</div>
+            <div class="config-body" style="display:block;">
+                <strong>¡SONDA!</strong> Aquí va el transductor. Es el cable más importante para ver los peces. Ajustar bien la rosca plástica.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SECCION 2: SONDA TRADICIONAL -->
+<div id="sonda" class="tab-content">
+    <div class="card">
+        <div class="card-title"><i class="fas fa-fish"></i> Sonda Normal (Historial)</div>
+        <p>Esta vista muestra el pasado (lo que ya pasó bajo el bote).</p>
+        
+        <div class="img-container">
+            <img src="https://images.crutchfieldonline.com/ImageHandler/trim/750/457/products/2023/15/150/g150EC68501-o_other4.jpg" alt="Sonda Garmin">
+            <div class="label-tag" style="top:40%; left:45%; background:rgba(255,0,0,0.8); color:white;">ARCO = PEZ</div>
+            <div class="label-tag" style="bottom:5%; left:10%; background:rgba(50,50,50,0.8); color:#fff;">FONDO</div>
+        </div>
+
+        <div class="color-guide">
+            <div class="color-box" style="background:red;"></div>
+            <div><strong>ROJO (El Centro):</strong> Es la parte dura. Si el arco tiene centro rojo, es un pez de buen tamaño.</div>
+        </div>
+        <div class="color-guide">
+            <div class="color-box" style="background:yellow;"></div>
+            <div><strong>AMARILLO (El Borde):</strong> Es la señal más débil.</div>
+        </div>
+    </div>
+</div>
+
+<!-- SECCION 3: SONDA CIRCULAR (FLASHER) -->
+<div id="flasher" class="tab-content">
+    <div class="card">
+        <div class="card-title"><i class="fas fa-circle-notch"></i> Sonda Redonda (Flasher)</div>
+        <p>Esta pantalla es para pesca vertical (barco parado). Muestra el <strong>AHORA MISMO</strong>.</p>
+        
+        <div class="img-container" style="background:white;">
+            <img src="https://www8.garmin.com/manuals/webhelp/GUID-CDD85099-F5B6-41B4-84D1-524AE6475690/Shared/GUID-C6D596D1-F2E5-491C-841E-B3EC564C5ED7-high.jpg" alt="Flasher">
+            <div class="label-tag" style="top:5%; left:45%; background:#007acc; color:white;">SUPERFICIE (0m)</div>
+            <div class="label-tag" style="top:50%; right:15%; background:red; color:white;">PEZ AQUI</div>
+        </div>
+
+        <h3>Cómo leer el reloj:</h3>
+        <ul style="font-size:0.9rem; color:#ccc; padding-left:20px;">
+            <li>Las <strong>12:00</strong> es la superficie del agua.</li>
+            <li>Giras en sentido del reloj hacia el fondo.</li>
+            <li>Los <strong>Números blancos</strong> del anillo interior son la profundidad.</li>
+            <li>Si aparece una luz de color en el número 5, tienes un pez a 5 metros.</li>
+        </ul>
+    </div>
+</div>
+
+<!-- SECCION 4: MAPA GPS -->
+<div id="mapa" class="tab-content">
+    <div class="card">
+        <div class="card-title"><i class="fas fa-map-marked-alt"></i> Mapa y Navegación</div>
+        
+        <div class="img-container">
+            <img src="https://m.media-amazon.com/images/I/71-emR6iF8L._AC_SL1500_.jpg" alt="Mapa GPS">
+            <div class="label-tag" style="top:30%; left:40%; background:cyan; color:black;">RASTRO (TRACK)</div>
+        </div>
+
+        <div class="config-item open">
+            <div class="config-header">Conceptos Básicos</div>
+            <div class="config-body">
+                <p><strong>Línea de Puntos (Track):</strong> Es el rastro de por donde pasó tu barco. Para volver a casa, navega encima de esa línea.</p>
+                <p><strong>Números en el mapa:</strong> Indican la profundidad del fondo en ese punto (Cartografía).</p>
+                <p><strong>Botón MARK:</strong> Presiona "MARK" físico para guardar un punto de pesca.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SECCION 5: CONFIGURACIONES (AJUSTES) -->
+<div id="ajustes" class="tab-content">
+    <div class="card">
+        <div class="card-title"><i class="fas fa-cogs"></i> Configuración Paso a Paso</div>
+        <p>Toca cada opción para ver cómo se hace.</p>
+
+        <!-- Config 1 -->
+        <div class="config-item" onclick="toggleConfig(this)">
+            <div class="config-header">
+                <span>1. Poner en METROS</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="config-body">
+                <ol>
+                    <li>Botón <strong>Inicio</strong> > <strong>Configuración</strong>.</li>
+                    <li>Selecciona <strong>Sistema</strong>.</li>
+                    <li>Selecciona <strong>Unidades</strong>.</li>
+                    <li>En "Unidades del sistema", elige <strong>Métrico</strong>.</li>
+                    <li>Verifica que "Profundidad" diga Metros.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Config 2 -->
+        <div class="config-item" onclick="toggleConfig(this)">
+            <div class="config-header">
+                <span>2. Hora de Cuba</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="config-body">
+                <ol>
+                    <li>Botón <strong>Inicio</strong> > <strong>Configuración</strong>.</li>
+                    <li>Selecciona <strong>Sistema</strong> > <strong>Hora</strong>.</li>
+                    <li>En "Zona horaria", selecciona <strong>US - Eastern</strong> (Hora del Este).</li>
+                    <li>Si hay diferencia de 1 hora, activa/desactiva "Horario de verano".</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Config 3 -->
+        <div class="config-item" onclick="toggleConfig(this)">
+            <div class="config-header">
+                <span>3. Desactivar Modo "Miami"</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="config-body">
+                <p>Si el barco no se mueve en el mapa, está en simulador.</p>
+                <ol>
+                    <li><strong>Inicio</strong> > <strong>Configuración</strong>.</li>
+                    <li><strong>Sistema</strong> > <strong>Simulador</strong>.</li>
+                    <li>Pon el interruptor en <strong>DESACTIVADO (OFF)</strong>.</li>
+                </ol>
+            </div>
+        </div>
+
+         <!-- Config 4 -->
+         <div class="config-item" onclick="toggleConfig(this)">
+            <div class="config-header">
+                <span>4. Resetear Pantalla (Si falla)</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="config-body">
+                <p>Si tocaste algo y la sonda se ve mal:</p>
+                <ol>
+                    <li>Estando en la pantalla de Sonda.</li>
+                    <li>Presiona <strong>Menú</strong>.</li>
+                    <li>Configuración de Sonda > Instalación.</li>
+                    <li><strong>Restaurar valores predeterminados</strong>.</li>
+                </ol>
+            </div>
+        </div>
+
+    </div>
+    
+    <div class="card">
+        <div class="card-title">Contáctame</div>
+        <p>Desarrollado para el canal <strong>Tierra Salvaje</strong>.</p>
+        
+        <a href="https://wa.me/5359416304" target="_blank" class="whatsapp-btn">
+            <i class="fab fa-whatsapp"></i> Escribir al WhatsApp
+        </a>
+    </div>
+</div>
+
+<!-- MENU INFERIOR -->
+<nav class="bottom-nav">
+    <button class="nav-btn active" onclick="openTab('inicio', this)">
+        <i class="fas fa-home"></i> Inicio
+    </button>
+    <button class="nav-btn" onclick="openTab('sonda', this)">
+        <i class="fas fa-fish"></i> Sonda
+    </button>
+    <button class="nav-btn" onclick="openTab('flasher', this)">
+        <i class="fas fa-circle-notch"></i> Flasher
+    </button>
+    <button class="nav-btn" onclick="openTab('mapa', this)">
+        <i class="fas fa-map"></i> Mapa
+    </button>
+    <button class="nav-btn" onclick="openTab('ajustes', this)">
+        <i class="fas fa-tools"></i> Ajustes
+    </button>
+</nav>
+
+<script>
+    function openTab(tabId, btn) {
+        // Ocultar todos los contenidos
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+        
+        // Desactivar botones
+        document.querySelectorAll('.nav-btn').forEach(button => {
+            button.classList.remove('active');
+        });
+
+        // Activar el seleccionado
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+
+        // Scroll al top
+        window.scrollTo(0,0);
+    }
+
+    function toggleConfig(element) {
+        element.classList.toggle('open');
+    }
+</script>
+
+</body>
+</html>
